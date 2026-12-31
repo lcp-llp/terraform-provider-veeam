@@ -15,8 +15,6 @@ variables:
     value: '1.14.0'
   - name: providerName
     value: 'veeambackup'
-  - name: gnupgVersion
-    value: '2.4.3'
   - name: repoName
     value: 'lcp-llp/terraform-provider-veeambackup'  # Replace with your actual GitHub org/user and repo name
   - name: secureFileName
@@ -37,45 +35,13 @@ jobs:
       displayName: 'Check GPG Key File'
 
     - script: |
-        sudo apt-get update
-        sudo apt-get install -y wget build-essential libbz2-dev zlib1g-dev libsqlite3-dev libssl-dev libreadline-dev libffi-dev
-        sudo apt-get install -y libassuan-dev libnpth0-dev
-      displayName: 'Install Dependencies'
-
-    - script: |
-        sudo apt-get update
-        sudo apt-get install -y build-essential libgcrypt20-dev libgpg-error-dev libassuan-dev libksba-dev libnpth0-dev
-      displayName: 'Install GnuPG and cryptographic dependencies'
-
-    - script: |
         set -e
-        wget https://gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.46.tar.bz2
-        tar -xvjf libgpg-error-1.46.tar.bz2
-        cd libgpg-error-1.46
-        ./configure CFLAGS="-g -O2 -std=gnu17"
-        make
-        sudo make install
-      displayName: 'Install libgpg-error'
-
-    - script: |
-        wget https://gnupg.org/ftp/gcrypt/libksba/libksba-1.6.3.tar.bz2
-        tar -xvjf libksba-1.6.3.tar.bz2
-        cd libksba-1.6.3
-        ./configure
-        make
-        sudo make install
-      displayName: 'Install libksba'
-
-    - script: |
-        wget https://gnupg.org/ftp/gcrypt/gnupg/gnupg-$(gnupgVersion).tar.bz2
-        tar -xvjf gnupg-$(gnupgVersion).tar.bz2
-        cd gnupg-$(gnupgVersion)
-        ./configure
-        make
-        sudo make install
-      env:
-        gnupgVersion: $(gnupgVersion)
-      displayName: 'Download and Install GnuPG'
+        sudo apt-get update
+        sudo apt-get install -y wget build-essential gnupg
+        gpg --version
+        gpg-agent --version
+        gpgconf --version
+      displayName: 'Install build tools and GnuPG'
 
     - script: |
         echo "Installing GitHub CLI..."
@@ -86,7 +52,6 @@ jobs:
       displayName: 'Install GitHub CLI'
 
     - script: |
-        sudo apt-get -y install wget
         wget https://golang.org/dl/go1.21.3.linux-amd64.tar.gz
         sudo tar -C /usr/local -xzf go1.21.3.linux-amd64.tar.gz
         echo "##vso[task.prependpath]/usr/local/go/bin"
@@ -102,9 +67,7 @@ jobs:
     - script: |
         go version
         echo "Importing GPG Key..."
-        gpg --version
-        gpg-agent --version
-          echo "Killing all GPG-related processes..."
+        echo "Killing all GPG-related processes..."
         gpgconf --kill all
         echo "Restarting GPG agent..."
         gpg-agent --daemon
