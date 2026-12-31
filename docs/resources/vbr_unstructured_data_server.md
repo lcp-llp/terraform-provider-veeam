@@ -148,10 +148,10 @@ resource "veeambackup_vbr_unstructured_data_server" "s3" {
 
 ## Import
 
-Unstructured data servers can be imported using their ID:
+Use the unstructured data server's inventory `id` from VBR. The creation session and job have separate IDs. For the FileServer example above, replace `SERVER_ID` with the inventory ID.
 
-```hcl
-terraform import veeambackup_vbr_unstructured_data_server.example <server_id>
+```shell
+terraform import veeambackup_vbr_unstructured_data_server.file_server SERVER_ID
 ```
 
 ## Notes

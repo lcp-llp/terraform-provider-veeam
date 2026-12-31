@@ -41,7 +41,7 @@ type VbrUnstructuredDataServerSthreeAccountSettings struct {
 	FriendlyName  string  `json:"friendlyName"`
 	CredentialsID string  `json:"credentialsId"`
 	RegionType    *string `json:"regionType,omitempty"`
-	RegionId      *string `json:regionId,omitempty`
+	RegionId      *string `json:"regionId,omitempty"`
 }
 
 type VbrBackupProxies struct {
@@ -303,7 +303,7 @@ func ResourceVbrUnstructuredDataServer() resource.Resource {
 			Validate: validateUnstructuredDataServer,
 		},
 		tf.Timeouts{},
-		false,
+		true,
 	)
 }
 
@@ -404,6 +404,15 @@ func ResourceVbrUnstructuredDataServerRead(ctx context.Context, d *tf.Data, m in
 
 	// Set the server configuration fields
 	d.Set("type", server.Type)
+	processing := server.Processing
+	d.Set("processing", []map[string]interface{}{{
+		"cache_repository_id":     processing.CacheRepositoryID,
+		"backup_io_control_level": processing.BackupIOControlLevel,
+		"backup_proxies": []map[string]interface{}{{
+			"auto_selection_enabled": processing.BackupProxies.AutoSelectionEnabled,
+			"proxy_ids":              processing.BackupProxies.ProxyIDs,
+		}},
+	}})
 
 	if server.HostID != nil {
 		d.Set("host_id", *server.HostID)
@@ -416,6 +425,13 @@ func ResourceVbrUnstructuredDataServerRead(ctx context.Context, d *tf.Data, m in
 	}
 	if server.AccessCredentialsID != nil {
 		d.Set("access_credentials_id", *server.AccessCredentialsID)
+	}
+	if settings := server.AdvancedSettings; settings != nil {
+		d.Set("advanced_settings", []map[string]interface{}{{
+			"processing_mode":                settings.ProcessingMode,
+			"direct_backup_failover_enabled": settings.DirectBackupFailoverEnabled,
+			"storage_snapshot_path":          settings.StorageSnapshotPath,
+		}})
 	}
 	if server.Account != nil {
 		accountMap := map[string]interface{}{
