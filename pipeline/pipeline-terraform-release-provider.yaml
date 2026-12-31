@@ -48,10 +48,11 @@ jobs:
       displayName: 'Install GnuPG and cryptographic dependencies'
 
     - script: |
+        set -e
         wget https://gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.46.tar.bz2
         tar -xvjf libgpg-error-1.46.tar.bz2
         cd libgpg-error-1.46
-        ./configure
+        ./configure CFLAGS="-g -O2 -std=gnu17"
         make
         sudo make install
       displayName: 'Install libgpg-error'
